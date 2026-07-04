@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - ChatSpace{% endblock %}
+{% block content %}
+<div class="dash-wrapper">
+    <div class="dash-topbar">
+        <div class="d-flex align-items-center gap-2">
+            <div class="header-icon">💬</div>
+            <h5 class="mb-0">ChatSpace</h5>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="dash-username">👤 {{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-dark btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+        <!-- Public rooms -->
+        <div class="dash-card">
+            <h6 class="dash-card-title">Public Rooms</h6>
+            <div class="list-group list-group-flush" id="publicRoomsList">
+                {% for item in rooms %}
+                <a href="{{ url_for('view_room', room_name=item.room.name) }}" class="list-group-item list-group-item-action room-item" data-room="{{ item.room.name }}">
+                    <span>#{{ item.room.name }}</span>
+                    {% if item.unread > 0 %}
+                    <span class="badge-unread" data-room-badge="{{ item.room.name }}">{{ item.unread }}</span>
+                    {% else %}
+                    <span class="badge-unread d-none" data-room-badge="{{ item.room.name }}">0</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+
+            <form method="POST" action="{{ url_for('create_room') }}" class="create-room-form">
+                <input type="text" name="room_name" class="form-control" placeholder="New room name" maxlength="30" required>
+                <button type="submit" class="btn btn-dark btn-sm">Create</button>
+            </form>
+        </div>
+
+        <!-- Private conversations -->
+        <div class="dash-card">
+            <h6 class="dash-card-title">Direct Messages</h6>
+            <div class="list-group list-group-flush" id="privateRoomsList">
+                {% for item in private_chats %}
+                <a href="{{ url_for('view_room', room_name=item.room.name) }}" class="list-group-item list-group-item-action room-item" data-room="{{ item.room.name }}">
+                    <span>
+                        <span class="presence-dot {{ 'online' if item.other_user.is_online else 'offline' }}" data-user-dot="{{ item.other_user.id }}"></span>
+                        {{ item.other_user.username }}
+                    </span>
+                    {% if item.unread > 0 %}
+                    <span class="badge-unread" data-room-badge="{{ item.room.name }}">{{ item.unread }}</span>
+                    {% else %}
+                    <span class="badge-unread d-none" data-room-badge="{{ item.room.name }}">0</span>
+                    {% endif %}
+                </a>
+                {% else %}
+                <p class="text-muted small mb-0">No conversations yet. Start one from the members list.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Members -->
+        <div class="dash-card">
+            <h6 class="dash-card-title">Members</h6>
+            <div class="list-group list-group-flush">
+                {% for u in users %}
+                <div class="list-group-item member-item">
+                    <span>
+                        <span class="presence-dot {{ 'online' if u.is_online else 'offline' }}" data-user-dot="{{ u.id }}"></span>
+                        {{ u.username }}
+                    </span>
+                    <a href="{{ url_for('start_private', username=u.username) }}" class="btn btn-sm btn-outline-dark">Message</a>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">No other members yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{% if other_user %}{{ other_user.username }}{% else %}#{{ room.name }}{% endif %} - ChatSpace{% endblock %}
+{% block content %}
+<div class="chat-wrapper">
+    <div class="chat-card">
+        <div class="chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ url_for('dashboard') }}" class="back-link" title="Back to dashboard">←</a>
+                <div class="header-icon">{% if other_user %}👤{% else %}#{% endif %}</div>
+                <div>
+                    <h5 class="mb-0">{% if other_user %}{{ other_user.username }}{% else %}{{ room.name }}{% endif %}</h5>
+                    <small class="text-muted">
+                        {% if other_user %}
+                        <span class="presence-dot {{ 'online' if other_user.is_online else 'offline' }}" id="otherUserDot"></span>
+                        <span id="otherUserStatus">{{ 'Online' if other_user.is_online else 'Offline' }}</span>
+                        {% else %}
+                        Public room
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="typing-indicator" id="typingIndicator"></div>
+
+        <div class="chat-input-area">
+            <form id="messageForm" class="d-flex gap-2 align-items-center" autocomplete="off">
+                <button type="button" class="btn btn-light emoji-btn" id="emojiBtn" title="Emoji">🙂</button>
+                <button type="button" class="btn btn-light emoji-btn" id="attachBtn" title="Attach file">📎</button>
+                <input type="file" id="fileInput" class="d-none">
+                <input type="text" class="form-control" id="messageInput" placeholder="Type a message..." maxlength="2000" required>
+                <button type="submit" class="btn btn-dark send-btn">Send</button>
+            </form>
+            <div class="emoji-picker" id="emojiPicker">
+                <span>😀</span><span>😂</span><span>😍</span><span>👍</span><span>🙏</span>
+                <span>🎉</span><span>😢</span><span>🔥</span><span>❤️</span><span>😎</span>
+                <span>👀</span><span>🤔</span><span>😊</span><span>🙌</span><span>✨</span>
+            </div>
+            <div class="upload-status" id="uploadStatus"></div>
+        </div>
+    </div>
+</div>
+
+<div id="chatConfig"
+     data-room="{{ room.name }}"
+     data-username="{{ current_user.username }}"
+     data-user-id="{{ current_user.id }}"
+     data-other-user-id="{{ other_user.id if other_user else '' }}"
+     data-history='{{ history | tojson }}'>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

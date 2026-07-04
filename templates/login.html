@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login - ChatSpace{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-icon">💬</div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Log in to continue chatting.</p>
+
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3 text-start">
+                <label class="form-label fw-semibold" for="username">Username</label>
+                <input type="text" class="form-control form-control-lg" id="username" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-semibold" for="password">Password</label>
+                <input type="password" class="form-control form-control-lg" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-dark btn-lg w-100">Log In</button>
+        </form>
+
+        <p class="auth-footer">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+    </div>
+</div>
+{% endblock %}
